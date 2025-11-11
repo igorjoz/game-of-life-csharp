@@ -27,7 +27,7 @@ public class MainViewModel : INotifyPropertyChanged
     private long _generation;
     private long _bornCount;
     private long _diedCount;
-    private bool _isZoomed;
+    private double _zoomLevel = 1.0;
     private string _cellShape = "Rectangle";
     private string _aliveColor = "LimeGreen";
     private string _deadColor = "#333";
@@ -82,13 +82,23 @@ public class MainViewModel : INotifyPropertyChanged
     public long BornCount { get => _bornCount; private set { _bornCount = value; OnPropertyChanged(); } }
     public long DiedCount { get => _diedCount; private set { _diedCount = value; OnPropertyChanged(); } }
 
-    public bool IsZoomed
+    public double ZoomLevel
     {
-        get => _isZoomed;
-        set { if (_isZoomed != value) { _isZoomed = value; OnPropertyChanged(); OnPropertyChanged(nameof(ZoomFactor)); } }
+        get => _zoomLevel;
+        set 
+        { 
+            if (Math.Abs(_zoomLevel - value) > 0.001) 
+            { 
+                _zoomLevel = Math.Clamp(value, 0.1, 10.0); 
+                OnPropertyChanged(); 
+                OnPropertyChanged(nameof(ZoomFactor)); 
+                OnPropertyChanged(nameof(ZoomPercentage)); 
+            } 
+        }
     }
 
-    public double ZoomFactor => IsZoomed ? 2.0 : 1.0;
+    public double ZoomFactor => ZoomLevel;
+    public int ZoomPercentage => (int)(ZoomLevel * 100);
 
     public string CellShape
     {
@@ -140,6 +150,9 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand ApplyRulesCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand LoadCommand { get; }
+    public ICommand ZoomInCommand { get; }
+    public ICommand ZoomOutCommand { get; }
+    public ICommand ZoomResetCommand { get; }
 
     public MainViewModel()
     {
@@ -162,6 +175,9 @@ public class MainViewModel : INotifyPropertyChanged
         ApplyRulesCommand = new DelegateCommand(ApplyRules);
         SaveCommand = new DelegateCommand(SaveToFile);
         LoadCommand = new DelegateCommand(LoadFromFile);
+        ZoomInCommand = new DelegateCommand(ZoomIn);
+        ZoomOutCommand = new DelegateCommand(ZoomOut);
+        ZoomResetCommand = new DelegateCommand(ZoomReset);
 
         BuildCells();
     }
@@ -353,6 +369,25 @@ public class MainViewModel : INotifyPropertyChanged
             }
         }
         Generation = 0; BornCount = 0; DiedCount = 0;
+    }
+
+    private void ZoomIn()
+    {
+        // Increase zoom by 25% or by a fixed step
+        double step = ZoomLevel < 1.0 ? 0.25 : 0.5;
+        ZoomLevel = Math.Min(ZoomLevel + step, 10.0);
+    }
+
+    private void ZoomOut()
+    {
+        // Decrease zoom by 25% or by a fixed step
+        double step = ZoomLevel <= 1.0 ? 0.25 : 0.5;
+        ZoomLevel = Math.Max(ZoomLevel - step, 0.1);
+    }
+
+    private void ZoomReset()
+    {
+        ZoomLevel = 1.0;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

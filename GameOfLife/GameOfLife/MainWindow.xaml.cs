@@ -29,6 +29,22 @@ namespace GameOfLife
             DataContext = VM;
             VM.PropertyChanged += VM_PropertyChanged;
             BuildCanvas();
+            
+            // Add mouse wheel zoom support - attach after InitializeComponent
+            this.PreviewMouseWheel += Window_PreviewMouseWheel;
+        }
+
+        private void Window_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            // Check if Ctrl is pressed for zoom
+            if (Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                e.Handled = true;
+                
+                // Zoom in/out based on wheel delta
+                double zoomDelta = e.Delta > 0 ? 0.1 : -0.1;
+                VM.ZoomLevel = Math.Clamp(VM.ZoomLevel + zoomDelta, 0.1, 10.0);
+            }
         }
 
         private void VM_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

@@ -54,7 +54,12 @@
                 <Button Content="Save" Command="{Binding SaveCommand}"/>
                 <Button Content="Load" Command="{Binding LoadCommand}"/>
                 <Separator/>
-                <ToggleButton Content="Zoom x2" IsChecked="{Binding IsZoomed, Mode=TwoWay}"/>
+                <Button Content="-" Command="{Binding ZoomOutCommand}" ToolTip="Zoom Out"/>
+                <Slider Width="100" Minimum="0.1" Maximum="4.0" Value="{Binding ZoomLevel, Mode=TwoWay}" 
+                        TickFrequency="0.1" IsSnapToTickEnabled="False" ToolTip="Zoom Level"/>
+                <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip="Zoom In"/>
+                <Button Content="1:1" Command="{Binding ZoomResetCommand}" ToolTip="Reset Zoom"/>
+                <TextBlock Text="{Binding ZoomPercentage, StringFormat={}{0}%}" Margin="4,0,0,0" VerticalAlignment="Center" Width="40"/>
                 <Separator/>
                 <TextBlock Text="Shape:" Margin="6,0"/>
                 <ComboBox Width="90" SelectedValuePath="Content" SelectedValue="{Binding CellShape, Mode=TwoWay}">
