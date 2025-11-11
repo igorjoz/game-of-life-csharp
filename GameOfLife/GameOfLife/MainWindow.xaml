@@ -51,6 +51,8 @@
                 <TextBox Width="90" Text="{Binding RulesText, UpdateSourceTrigger=PropertyChanged}"/>
                 <Button Content="Set" Command="{Binding ApplyRulesCommand}"/>
                 <Separator/>
+                <Button Content="Patterns" Command="{Binding PlacePatternCommand}"/>
+                <Separator/>
                 <Button Content="Save" Command="{Binding SaveCommand}"/>
                 <Button Content="Load" Command="{Binding LoadCommand}"/>
                 <Button Content="Screenshot" Command="{Binding ScreenshotCommand}"/>

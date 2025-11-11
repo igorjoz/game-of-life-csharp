@@ -12,6 +12,7 @@ using System.IO;
 using Microsoft.Win32;
 
 using GameOfLife.ViewModels;
+using GameOfLife.Models;
 
 namespace GameOfLife
 {
@@ -37,6 +38,7 @@ namespace GameOfLife
             DataContext = VM;
             VM.PropertyChanged += VM_PropertyChanged;
             VM.ScreenshotRequested += VM_ScreenshotRequested;
+            VM.PlacePatternRequested += VM_PlacePatternRequested;
             BuildCanvas();
             
             // Add mouse wheel zoom support - attach after InitializeComponent
@@ -93,7 +95,20 @@ namespace GameOfLife
                     Canvas.SetLeft(shape, c * CellSize);
                     Canvas.SetTop(shape, r * CellSize);
                     
-                    shape.MouseLeftButtonDown += (s, e) => VM.ToggleCell(cell);
+                    shape.MouseLeftButtonDown += (s, e) => 
+                    {
+                        if (_patternToPlace != null)
+                        {
+                            VM.PlacePatternOnGrid(_patternToPlace, cell.Row, cell.Col);
+                            _patternToPlace = null;
+                            GameCanvas.Cursor = Cursors.Arrow;
+                            e.Handled = true;
+                        }
+                        else
+                        {
+                            VM.ToggleCell(cell);
+                        }
+                    };
                     
                     GameCanvas.Children.Add(shape);
                     _shapes[r, c] = shape;
@@ -165,6 +180,42 @@ namespace GameOfLife
         private void VM_ScreenshotRequested(object? sender, EventArgs e)
         {
             TakeScreenshot();
+        }
+
+        private void VM_PlacePatternRequested(object? sender, EventArgs e)
+        {
+            OpenPatternWindow();
+        }
+
+        private void OpenPatternWindow()
+        {
+            var patternWindow = new PatternWindow();
+            patternWindow.Owner = this;
+            
+            if (patternWindow.ShowDialog() == true && patternWindow.SelectedPattern != null)
+            {
+                if (patternWindow.PlaceAtCenter)
+                {
+                    // Place at center of the grid
+                    int centerRow = VM.Rows / 2;
+                    int centerCol = VM.Columns / 2;
+                    VM.PlacePatternOnGrid(patternWindow.SelectedPattern, centerRow, centerCol);
+                }
+                else
+                {
+                    // Enable click-to-place mode
+                    EnablePatternPlacementMode(patternWindow.SelectedPattern);
+                }
+            }
+        }
+
+        private Pattern? _patternToPlace = null;
+        private void EnablePatternPlacementMode(Pattern pattern)
+        {
+            _patternToPlace = pattern;
+            GameCanvas.Cursor = Cursors.Cross;
+            MessageBox.Show($"Click on the board to place the pattern: {pattern.Name}\n\nThe pattern will be centered at the click position.", 
+                "Place Pattern", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void Canvas_MouseDown(object sender, MouseButtonEventArgs e)

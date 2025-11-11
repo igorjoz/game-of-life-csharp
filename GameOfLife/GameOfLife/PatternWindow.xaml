@@ -1,0 +1,66 @@
+<Window x:Class="GameOfLife.PatternWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Pattern Library" Height="600" Width="800"
+        WindowStartupLocation="CenterOwner">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ToolBar Grid.Row="0">
+            <TextBlock Text="Filter:" Margin="5,0"/>
+            <ComboBox x:Name="CategoryComboBox" Width="150" SelectionChanged="CategoryComboBox_SelectionChanged">
+                <ComboBoxItem Content="All" IsSelected="True"/>
+                <ComboBoxItem Content="Still Lifes"/>
+                <ComboBoxItem Content="Oscillators"/>
+                <ComboBoxItem Content="Spaceships"/>
+                <ComboBoxItem Content="Methuselahs"/>
+                <ComboBoxItem Content="Guns"/>
+                <ComboBoxItem Content="Puffer Trains"/>
+                <ComboBoxItem Content="Misc"/>
+            </ComboBox>
+        </ToolBar>
+
+        <ListBox x:Name="PatternListBox" Grid.Row="1" 
+                 SelectionChanged="PatternListBox_SelectionChanged"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderBrush="Gray" BorderThickness="1" Padding="10" Margin="5">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14"/>
+                            <TextBlock Text="{Binding Category}" Foreground="Gray" FontSize="11" Margin="0,2,0,5"/>
+                            <Canvas x:Name="PreviewCanvas" Width="200" Height="100" Background="Black" 
+                                    HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Grid Grid.Row="2" Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                <TextBlock VerticalAlignment="Center" Foreground="Gray">
+                    <Run Text="Select a pattern, then click "/><Run Text="'Place at Center'" FontWeight="Bold"/><Run Text=" or "/><Run Text="'Click to Place'" FontWeight="Bold"/>
+                </TextBlock>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Place at Center" Width="120" Margin="5" Click="PlaceAtCenter_Click" ToolTip="Place the selected pattern at the center of the board"/>
+                <Button Content="Click to Place" Width="120" Margin="5" Click="Close_Click" ToolTip="Close this window and click on the board to place the pattern"/>
+                <Button Content="Cancel" Width="80" Margin="5" Click="Cancel_Click" ToolTip="Close without placing a pattern"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

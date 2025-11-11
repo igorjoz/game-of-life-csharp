@@ -186,6 +186,7 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand ZoomOutCommand { get; }
     public ICommand ZoomResetCommand { get; }
     public ICommand ScreenshotCommand { get; }
+    public ICommand PlacePatternCommand { get; }
 
     public MainViewModel()
     {
@@ -212,6 +213,7 @@ public class MainViewModel : INotifyPropertyChanged
         ZoomOutCommand = new DelegateCommand(ZoomOut);
         ZoomResetCommand = new DelegateCommand(ZoomReset);
         ScreenshotCommand = new DelegateCommand(TakeScreenshot);
+        PlacePatternCommand = new DelegateCommand(PlacePattern);
 
         BuildCells();
     }
@@ -430,9 +432,41 @@ public class MainViewModel : INotifyPropertyChanged
         OnScreenshotRequested();
     }
 
+    private void PlacePattern()
+    {
+        OnPlacePatternRequested();
+    }
+
+    public void PlacePatternOnGrid(Pattern pattern, int centerRow, int centerCol)
+    {
+        int startRow = centerRow - pattern.Height / 2;
+        int startCol = centerCol - pattern.Width / 2;
+
+        for (int r = 0; r < pattern.Height; r++)
+        {
+            for (int c = 0; c < pattern.Width; c++)
+            {
+                int targetRow = startRow + r;
+                int targetCol = startCol + c;
+
+                if (targetRow >= 0 && targetRow < Rows && targetCol >= 0 && targetCol < Columns)
+                {
+                    bool alive = pattern.Grid[r, c];
+                    _grid[targetRow, targetCol] = alive;
+                    int idx = targetRow * Columns + targetCol;
+                    Cells[idx].IsAlive = alive;
+                }
+            }
+        }
+    }
+
     public event EventHandler? ScreenshotRequested;
     protected void OnScreenshotRequested()
         => ScreenshotRequested?.Invoke(this, EventArgs.Empty);
+
+    public event EventHandler? PlacePatternRequested;
+    protected void OnPlacePatternRequested()
+        => PlacePatternRequested?.Invoke(this, EventArgs.Empty);
 
     public event PropertyChangedEventHandler? PropertyChanged;
     protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
