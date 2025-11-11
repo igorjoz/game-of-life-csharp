@@ -5,8 +5,141 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:GameOfLife"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="Game of Life" Height="700" Width="1000">
+    <Window.Resources>
+        <!-- Shape selector: Rectangle or Ellipse based on VM CellShape -->
+        <DataTemplate x:Key="CellTemplate">
+            <Grid SnapsToDevicePixels="True">
+                <Rectangle x:Name="Rect" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                <Ellipse x:Name="Ellipse" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding DataContext.CellShape, RelativeSource={RelativeSource AncestorType=Window}}" Value="Ellipse">
+                    <Setter TargetName="Rect" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="Ellipse" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <!-- Alive/dead styling with animation -->
+                <DataTrigger Binding="{Binding IsAlive}" Value="True">
+                    <Setter TargetName="Rect" Property="Fill" Value="{Binding DataContext.AliveBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                    <Setter TargetName="Ellipse" Property="Fill" Value="{Binding DataContext.AliveBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsAlive}" Value="False">
+                    <Setter TargetName="Rect" Property="Fill" Value="{Binding DataContext.DeadBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                    <Setter TargetName="Ellipse" Property="Fill" Value="{Binding DataContext.DeadBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <Style x:Key="CellContainerStyle" TargetType="ContentPresenter">
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="MinWidth" Value="8"/>
+            <Setter Property="MinHeight" Value="8"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsAlive}" Value="True">
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.4" To="1" Duration="0:0:0.12"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect ShadowDepth="0" Color="Black" BlurRadius="6" Opacity="0.3"/>
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsAlive}" Value="False">
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.7" Duration="0:0:0.12"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <!-- Top toolbar -->
+        <ToolBarTray DockPanel.Dock="Top">
+            <ToolBar>
+                <TextBlock Text="Size:" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                <TextBox Width="50" Text="{Binding Columns, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Text="x" Margin="4,0" VerticalAlignment="Center"/>
+                <TextBox Width="50" Text="{Binding Rows, UpdateSourceTrigger=PropertyChanged}"/>
+                <Button Content="Apply" Command="{Binding ResizeCommand}" Margin="6,0"/>
+                <Separator/>
+                <Button Content="Clear" Command="{Binding ClearCommand}"/>
+                <Button Content="Random" Command="{Binding RandomizeCommand}"/>
+                <Button Content="Step" Command="{Binding StepCommand}"/>
+                <ToggleButton Content="Run" IsChecked="{Binding IsRunning, Mode=TwoWay}"/>
+                <TextBlock Text="Speed:" Margin="10,0,6,0" VerticalAlignment="Center"/>
+                <Slider Width="120" Minimum="10" Maximum="500" Value="{Binding StepIntervalMs, Mode=TwoWay}"/>
+                <Separator/>
+                <TextBlock Text="Rules:" Margin="10,0,6,0" VerticalAlignment="Center"/>
+                <TextBox Width="90" Text="{Binding RulesText, UpdateSourceTrigger=PropertyChanged}"/>
+                <Button Content="Set" Command="{Binding ApplyRulesCommand}"/>
+                <Separator/>
+                <Button Content="Save" Command="{Binding SaveCommand}"/>
+                <Button Content="Load" Command="{Binding LoadCommand}"/>
+                <Separator/>
+                <ToggleButton Content="Zoom x2" IsChecked="{Binding IsZoomed, Mode=TwoWay}"/>
+                <Separator/>
+                <TextBlock Text="Shape:" Margin="6,0"/>
+                <ComboBox Width="90" SelectedValuePath="Content" SelectedValue="{Binding CellShape, Mode=TwoWay}">
+                    <ComboBoxItem Content="Rectangle"/>
+                    <ComboBoxItem Content="Ellipse"/>
+                </ComboBox>
+                <TextBlock Text="Alive:" Margin="6,0"/>
+                <ComboBox Width="80" SelectedValuePath="Content" SelectedValue="{Binding AliveColor, Mode=TwoWay}">
+                    <ComboBoxItem Content="LimeGreen"/>
+                    <ComboBoxItem Content="OrangeRed"/>
+                    <ComboBoxItem Content="DodgerBlue"/>
+                    <ComboBoxItem Content="Gold"/>
+                    <ComboBoxItem Content="Magenta"/>
+                </ComboBox>
+                <TextBlock Text="Dead:" Margin="6,0"/>
+                <ComboBox Width="80" SelectedValuePath="Content" SelectedValue="{Binding DeadColor, Mode=TwoWay}">
+                    <ComboBoxItem Content="#222"/>
+                    <ComboBoxItem Content="#333"/>
+                    <ComboBoxItem Content="#444"/>
+                    <ComboBoxItem Content="#555"/>
+                </ComboBox>
+            </ToolBar>
+        </ToolBarTray>
 
-    </Grid>
+        <!-- Bottom status bar (moved before scroll viewer so scroll area fills remaining space) -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <TextBlock Text="Gen:"/>
+            <TextBlock Text="{Binding Generation}" Margin="4,0"/>
+            <TextBlock Text="Born:" Margin="12,0,0,0"/>
+            <TextBlock Text="{Binding BornCount}" Margin="4,0"/>
+            <TextBlock Text="Died:" Margin="12,0,0,0"/>
+            <TextBlock Text="{Binding DiedCount}" Margin="4,0"/>
+            <TextBlock Text="Mode:" Margin="12,0,0,0"/>
+            <TextBlock Text="{Binding ModeText}" Margin="4,0"/>
+        </StatusBar>
+
+        <!-- Main content: scrollable + zoomable grid -->
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="Black">
+            <Grid>
+                <Grid.LayoutTransform>
+                    <ScaleTransform ScaleX="{Binding ZoomFactor}" ScaleY="{Binding ZoomFactor}"/>
+                </Grid.LayoutTransform>
+                <ItemsControl ItemsSource="{Binding Cells}" ItemTemplate="{StaticResource CellTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="{Binding Rows}" Columns="{Binding Columns}" Background="Black"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemContainerStyle>
+                        <Style TargetType="ContentPresenter" BasedOn="{StaticResource CellContainerStyle}">
+                            <EventSetter Event="MouseLeftButtonDown" Handler="Cell_MouseLeftButtonDown"/>
+                        </Style>
+                    </ItemsControl.ItemContainerStyle>
+                </ItemsControl>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
 </Window>
