@@ -39,14 +39,17 @@ public class MainViewModel : INotifyPropertyChanged
     public int Rows
     {
         get => _rows;
-        set { if (_rows != value && value > 0) { _rows = value; OnPropertyChanged(); } }
+        set { if (_rows != value && value > 0) { _rows = value; OnPropertyChanged(); OnPropertyChanged(nameof(CanvasHeight)); } }
     }
 
     public int Columns
     {
         get => _columns;
-        set { if (_columns != value && value > 0) { _columns = value; OnPropertyChanged(); } }
+        set { if (_columns != value && value > 0) { _columns = value; OnPropertyChanged(); OnPropertyChanged(nameof(CanvasWidth)); } }
     }
+
+    public double CanvasWidth => Columns * 10;
+    public double CanvasHeight => Rows * 10;
 
     public int StepIntervalMs
     {

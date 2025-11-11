@@ -25,8 +25,8 @@
         
         <Style x:Key="CellContainerStyle" TargetType="ContentPresenter">
             <Setter Property="Margin" Value="0"/>
-            <Setter Property="MinWidth" Value="8"/>
-            <Setter Property="MinHeight" Value="8"/>
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="Height" Value="10"/>
         </Style>
     </Window.Resources>
     <DockPanel>
@@ -44,7 +44,9 @@
                 <Button Content="Step" Command="{Binding StepCommand}"/>
                 <ToggleButton Content="Run" IsChecked="{Binding IsRunning, Mode=TwoWay}"/>
                 <TextBlock Text="Speed:" Margin="10,0,6,0" VerticalAlignment="Center"/>
-                <Slider Width="120" Minimum="10" Maximum="500" Value="{Binding StepIntervalMs, Mode=TwoWay}"/>
+                <Slider Width="120" Minimum="10" Maximum="1000" Value="{Binding StepIntervalMs, Mode=TwoWay}" 
+                        TickFrequency="50" IsSnapToTickEnabled="False"/>
+                <TextBlock Text="{Binding StepIntervalMs, StringFormat={}{0}ms}" Margin="4,0,0,0" VerticalAlignment="Center" Width="40"/>
                 <Separator/>
                 <TextBlock Text="Rules:" Margin="10,0,6,0" VerticalAlignment="Center"/>
                 <TextBox Width="90" Text="{Binding RulesText, UpdateSourceTrigger=PropertyChanged}"/>
@@ -61,7 +63,7 @@
                     <ComboBoxItem Content="Ellipse"/>
                 </ComboBox>
                 <TextBlock Text="Alive:" Margin="6,0"/>
-                <ComboBox Width="80" SelectedValuePath="Content" SelectedValue="{Binding AliveColor, Mode=TwoWay}">
+                <ComboBox Width="80" SelectedValuePath="Content" SelectedValue="{Binding AliveColor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                     <ComboBoxItem Content="LimeGreen"/>
                     <ComboBoxItem Content="OrangeRed"/>
                     <ComboBoxItem Content="DodgerBlue"/>
@@ -69,7 +71,7 @@
                     <ComboBoxItem Content="Magenta"/>
                 </ComboBox>
                 <TextBlock Text="Dead:" Margin="6,0"/>
-                <ComboBox Width="80" SelectedValuePath="Content" SelectedValue="{Binding DeadColor, Mode=TwoWay}">
+                <ComboBox Width="80" SelectedValuePath="Content" SelectedValue="{Binding DeadColor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                     <ComboBoxItem Content="#222"/>
                     <ComboBoxItem Content="#333"/>
                     <ComboBoxItem Content="#444"/>
@@ -92,26 +94,13 @@
 
         <!-- Main content: scrollable + zoomable grid -->
         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="Black">
-            <Grid>
-                <Grid.LayoutTransform>
+            <Canvas x:Name="GameCanvas" UseLayoutRounding="True" SnapsToDevicePixels="True"
+                    Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}"
+                    Background="Black" RenderOptions.EdgeMode="Aliased">
+                <Canvas.LayoutTransform>
                     <ScaleTransform ScaleX="{Binding ZoomFactor}" ScaleY="{Binding ZoomFactor}"/>
-                </Grid.LayoutTransform>
-                <ItemsControl x:Name="CellsItemsControl" ItemsSource="{Binding Cells}" 
-                              ItemTemplate="{StaticResource CellTemplate}"
-                              VirtualizingPanel.CacheLength="20,20"
-                              VirtualizingPanel.CacheLengthUnit="Item">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Rows="{Binding Rows}" Columns="{Binding Columns}" Background="Black"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemContainerStyle>
-                        <Style TargetType="ContentPresenter" BasedOn="{StaticResource CellContainerStyle}">
-                            <EventSetter Event="MouseLeftButtonDown" Handler="Cell_MouseLeftButtonDown"/>
-                        </Style>
-                    </ItemsControl.ItemContainerStyle>
-                </ItemsControl>
-            </Grid>
+                </Canvas.LayoutTransform>
+            </Canvas>
         </ScrollViewer>
     </DockPanel>
 </Window>
