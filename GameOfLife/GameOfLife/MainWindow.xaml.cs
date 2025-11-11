@@ -49,11 +49,7 @@ namespace GameOfLife
 
         private void VM_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(VM.Rows) || e.PropertyName == nameof(VM.Columns))
-            {
-                BuildCanvas();
-            }
-            else if (e.PropertyName == nameof(VM.CellShape))
+            if (e.PropertyName == nameof(VM.CellShape) || e.PropertyName == nameof(VM.CanvasRebuildTrigger))
             {
                 BuildCanvas();
             }
@@ -62,13 +58,21 @@ namespace GameOfLife
         private void BuildCanvas()
         {
             GameCanvas.Children.Clear();
+            
+            int expectedCount = VM.Rows * VM.Columns;
+            if (VM.Cells.Count != expectedCount)
+            {
+                return;
+            }
+            
             _shapes = new Shape[VM.Rows, VM.Columns];
 
             for (int r = 0; r < VM.Rows; r++)
             {
                 for (int c = 0; c < VM.Columns; c++)
                 {
-                    var cell = VM.Cells[r * VM.Columns + c];
+                    int index = r * VM.Columns + c;
+                    var cell = VM.Cells[index];
                     var shape = CreateCell(cell);
                     
                     Canvas.SetLeft(shape, c * CellSize);

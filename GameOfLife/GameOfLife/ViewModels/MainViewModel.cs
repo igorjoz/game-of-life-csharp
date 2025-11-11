@@ -33,19 +33,40 @@ public class MainViewModel : INotifyPropertyChanged
     private string _deadColor = "#333";
     private Brush _aliveBrush;
     private Brush _deadBrush;
+    private int _canvasRebuildTrigger = 0;
 
     public ObservableCollection<CellViewModel> Cells { get; } = new();
 
     public int Rows
     {
         get => _rows;
-        set { if (_rows != value && value > 0) { _rows = value; OnPropertyChanged(); OnPropertyChanged(nameof(CanvasHeight)); Resize(); } }
+        set 
+        { 
+            if (_rows != value && value > 0 && value <= 1000) 
+            { 
+                _rows = value; 
+                OnPropertyChanged(); 
+                OnPropertyChanged(nameof(CanvasHeight));
+                // Automatically rebuild the grid when rows change
+                BuildCells();
+            } 
+        }
     }
 
     public int Columns
     {
         get => _columns;
-        set { if (_columns != value && value > 0) { _columns = value; OnPropertyChanged(); OnPropertyChanged(nameof(CanvasWidth)); Resize(); } }
+        set 
+        { 
+            if (_columns != value && value > 0 && value <= 1000) 
+            { 
+                _columns = value; 
+                OnPropertyChanged(); 
+                OnPropertyChanged(nameof(CanvasWidth));
+                // Automatically rebuild the grid when columns change
+                BuildCells();
+            } 
+        }
     }
 
     public double CanvasWidth => Columns * 10;
@@ -143,6 +164,17 @@ public class MainViewModel : INotifyPropertyChanged
     public Brush AliveBrush => _aliveBrush;
     public Brush DeadBrush => _deadBrush;
 
+    // This property is incremented to trigger canvas rebuild in the View
+    public int CanvasRebuildTrigger 
+    { 
+        get => _canvasRebuildTrigger; 
+        private set 
+        { 
+            _canvasRebuildTrigger = value; 
+            OnPropertyChanged(); 
+        } 
+    }
+
     public ICommand ResizeCommand { get; }
     public ICommand ClearCommand { get; }
     public ICommand RandomizeCommand { get; }
@@ -190,6 +222,9 @@ public class MainViewModel : INotifyPropertyChanged
             for (int c = 0; c < Columns; c++)
                 Cells.Add(new CellViewModel(r, c, this));
         Generation = 0; BornCount = 0; DiedCount = 0;
+        
+        // Trigger canvas rebuild in the View
+        CanvasRebuildTrigger++;
     }
 
     public void ToggleCell(CellViewModel cell)
@@ -203,8 +238,6 @@ public class MainViewModel : INotifyPropertyChanged
     private void Resize()
     {
         BuildCells();
-        OnPropertyChanged(nameof(Rows));
-        OnPropertyChanged(nameof(Columns));
     }
 
     private void Clear()
