@@ -23,7 +23,6 @@ public class CellViewModel : INotifyPropertyChanged
         }
     }
 
-    // Direct access to parent brushes for faster binding
     public Brush AliveBrush => _parent.AliveBrush;
     public Brush DeadBrush => _parent.DeadBrush;
     public Brush Fill => _isAlive ? AliveBrush : DeadBrush;
@@ -35,7 +34,6 @@ public class CellViewModel : INotifyPropertyChanged
         _parent = parent;
         _isAlive = isAlive;
         
-        // Subscribe to parent color changes
         _parent.PropertyChanged += (s, e) =>
         {
             if (e.PropertyName == nameof(MainViewModel.AliveBrush) || 

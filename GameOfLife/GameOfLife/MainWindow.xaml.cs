@@ -16,16 +16,12 @@ using GameOfLife.Models;
 
 namespace GameOfLife
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
         public MainViewModel VM { get; }
         private const int CellSize = 10;
         private Shape[,]? _shapes;
         
-        // Panning support
         private bool _isPanning = false;
         private Point _panStartPoint;
         private double _panStartHorizontalOffset;
@@ -41,10 +37,8 @@ namespace GameOfLife
             VM.PlacePatternRequested += VM_PlacePatternRequested;
             BuildCanvas();
             
-            // Add mouse wheel zoom support - attach after InitializeComponent
             this.PreviewMouseWheel += Window_PreviewMouseWheel;
             
-            // Add panning support with middle mouse button (scroll button)
             GameCanvas.MouseDown += Canvas_MouseDown;
             GameCanvas.MouseMove += Canvas_MouseMove;
             GameCanvas.MouseUp += Canvas_MouseUp;
@@ -53,12 +47,10 @@ namespace GameOfLife
 
         private void Window_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
         {
-            // Check if Ctrl is pressed for zoom
             if (Keyboard.Modifiers == ModifierKeys.Control)
             {
                 e.Handled = true;
                 
-                // Zoom in/out based on wheel delta
                 double zoomDelta = e.Delta > 0 ? 0.1 : -0.1;
                 VM.ZoomLevel = Math.Clamp(VM.ZoomLevel + zoomDelta, 0.1, 10.0);
             }
@@ -135,7 +127,7 @@ namespace GameOfLife
                         }
                     };
                     break;
-                default: // "Rectangle"
+                default:
                     shape = new Rectangle();
                     break;
             }
@@ -148,10 +140,8 @@ namespace GameOfLife
             shape.SnapsToDevicePixels = true;
             shape.UseLayoutRounding = true;
 
-            // Disable anti-aliasing for crisp edges
             RenderOptions.SetEdgeMode(shape, EdgeMode.Aliased);
 
-            // Bind to cell's Fill property
             var binding = new Binding("Fill")
             {
                 Source = cell,
@@ -164,8 +154,6 @@ namespace GameOfLife
 
         private void UpdateAllCellShapes()
         {
-            // For now, we'll just keep rectangles. If you want to support ellipses,
-            // we'd need to clear and rebuild the canvas
             BuildCanvas();
         }
 
@@ -196,14 +184,12 @@ namespace GameOfLife
             {
                 if (patternWindow.PlaceAtCenter)
                 {
-                    // Place at center of the grid
                     int centerRow = VM.Rows / 2;
                     int centerCol = VM.Columns / 2;
                     VM.PlacePatternOnGrid(patternWindow.SelectedPattern, centerRow, centerCol);
                 }
                 else
                 {
-                    // Enable click-to-place mode
                     EnablePatternPlacementMode(patternWindow.SelectedPattern);
                 }
             }
@@ -220,7 +206,6 @@ namespace GameOfLife
 
         private void Canvas_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            // Start panning when middle mouse button (scroll button) is pressed
             if (e.MiddleButton == MouseButtonState.Pressed)
             {
                 var scrollViewer = FindScrollViewer(GameCanvas);
@@ -239,7 +224,6 @@ namespace GameOfLife
 
         private void Canvas_MouseMove(object sender, MouseEventArgs e)
         {
-            // Continue panning when middle mouse button is held down
             if (_isPanning && e.MiddleButton == MouseButtonState.Pressed)
             {
                 var scrollViewer = FindScrollViewer(GameCanvas);
@@ -258,7 +242,6 @@ namespace GameOfLife
 
         private void Canvas_MouseUp(object sender, MouseButtonEventArgs e)
         {
-            // End panning when middle mouse button is released
             if (e.MiddleButton == MouseButtonState.Released && _isPanning)
             {
                 EndPanning();
@@ -268,7 +251,6 @@ namespace GameOfLife
 
         private void Canvas_MouseLeave(object sender, MouseEventArgs e)
         {
-            // End panning if mouse leaves the canvas
             if (_isPanning)
             {
                 EndPanning();
@@ -284,7 +266,6 @@ namespace GameOfLife
 
         private ScrollViewer? FindScrollViewer(DependencyObject child)
         {
-            // Find the parent ScrollViewer
             DependencyObject parent = VisualTreeHelper.GetParent(child);
             while (parent != null)
             {
@@ -301,7 +282,6 @@ namespace GameOfLife
         {
             try
             {
-                // Ask the user where to save the screenshot
                 var dlg = new SaveFileDialog
                 {
                     Filter = "PNG Image (*.png)|*.png|JPEG Image (*.jpg)|*.jpg|BMP Image (*.bmp)|*.bmp",
@@ -312,7 +292,6 @@ namespace GameOfLife
                 if (dlg.ShowDialog() != true)
                     return;
 
-                // Get the canvas dimensions (before zoom transform)
                 double baseWidth = GameCanvas.Width;
                 double baseHeight = GameCanvas.Height;
 
@@ -322,16 +301,13 @@ namespace GameOfLife
                     return;
                 }
 
-                // Apply zoom level to get actual render size
                 double zoomLevel = VM.ZoomLevel;
                 double width = baseWidth * zoomLevel;
                 double height = baseHeight * zoomLevel;
 
-                // Make sure we have at least 1 pixel
                 int pixelWidth = Math.Max(1, (int)Math.Ceiling(width));
                 int pixelHeight = Math.Max(1, (int)Math.Ceiling(height));
 
-                // Create a render target bitmap with zoomed dimensions
                 RenderTargetBitmap renderBitmap = new RenderTargetBitmap(
                     pixelWidth,
                     pixelHeight,
@@ -339,7 +315,6 @@ namespace GameOfLife
                     96d,
                     PixelFormats.Pbgra32);
 
-                // Create a visual brush to render the canvas with its transform
                 DrawingVisual drawingVisual = new DrawingVisual();
                 using (DrawingContext drawingContext = drawingVisual.RenderOpen())
                 {
@@ -347,10 +322,8 @@ namespace GameOfLife
                     drawingContext.DrawRectangle(visualBrush, null, new Rect(0, 0, pixelWidth, pixelHeight));
                 }
 
-                // Render the visual
                 renderBitmap.Render(drawingVisual);
 
-                // Determine the encoder based on file extension
                 BitmapEncoder encoder;
                 string ext = System.IO.Path.GetExtension(dlg.FileName).ToLowerInvariant();
                 encoder = ext switch
@@ -362,7 +335,6 @@ namespace GameOfLife
 
                 encoder.Frames.Add(BitmapFrame.Create(renderBitmap));
 
-                // Save to file
                 using (var fileStream = new FileStream(dlg.FileName, FileMode.Create))
                 {
                     encoder.Save(fileStream);

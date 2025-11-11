@@ -62,7 +62,6 @@ public partial class PatternWindow : Window
 
     private void RenderPatternPreview(Pattern pattern)
     {
-        // Find the selected ListBoxItem and its Canvas
         var listBoxItem = PatternListBox.ItemContainerGenerator.ContainerFromItem(pattern) as ListBoxItem;
         if (listBoxItem == null) return;
 
@@ -71,13 +70,11 @@ public partial class PatternWindow : Window
 
         canvas.Children.Clear();
 
-        // Calculate cell size to fit the pattern in the preview
         double maxWidth = 200;
         double maxHeight = 100;
         double cellWidth = Math.Min(maxWidth / pattern.Width, maxHeight / pattern.Height);
         double cellHeight = cellWidth;
 
-        // Center the pattern in the canvas
         double offsetX = (maxWidth - (pattern.Width * cellWidth)) / 2;
         double offsetY = (maxHeight - (pattern.Height * cellHeight)) / 2;
 
@@ -141,7 +138,6 @@ public partial class PatternWindow : Window
     {
         if (SelectedPattern != null)
         {
-            // User selected a pattern and clicked "Click to Place" - enable click-to-place mode
             PlaceAtCenter = false;
             DialogResult = true;
         }

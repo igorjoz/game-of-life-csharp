@@ -5,7 +5,62 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="Pattern Library" Height="600" Width="800"
-        WindowStartupLocation="CenterOwner">
+        WindowStartupLocation="CenterOwner"
+        Background="#1A202C">
+    <Window.Resources>
+        <!-- Animated ListBox Item Style -->
+        <Style x:Key="AnimatedListBoxItem" TargetType="ListBoxItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <TranslateTransform X="-20"/>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <!-- Loaded Animation -->
+                <EventTrigger RoutedEvent="Loaded">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                           To="1" Duration="0:0:0.3"/>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                           To="0" Duration="0:0:0.3">
+                                <DoubleAnimation.EasingFunction>
+                                    <QuadraticEase EasingMode="EaseOut"/>
+                                </DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+                <!-- Hover Effect -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                               To="5" Duration="0:0:0.15"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                               To="0" Duration="0:0:0.15"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.ExitActions>
+                </Trigger>
+                <!-- Selected State -->
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#2D3748"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -13,9 +68,10 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <ToolBar Grid.Row="0">
-            <TextBlock Text="Filter:" Margin="5,0"/>
-            <ComboBox x:Name="CategoryComboBox" Width="150" SelectionChanged="CategoryComboBox_SelectionChanged">
+        <ToolBar Grid.Row="0" Style="{StaticResource ModernToolBar}">
+            <TextBlock Text="Filter:" Margin="5,0" Foreground="White" FontWeight="SemiBold"/>
+            <ComboBox x:Name="CategoryComboBox" Width="150" SelectionChanged="CategoryComboBox_SelectionChanged"
+                     Style="{StaticResource ModernComboBox}">
                 <ComboBoxItem Content="All" IsSelected="True"/>
                 <ComboBoxItem Content="Still Lifes"/>
                 <ComboBoxItem Content="Oscillators"/>
@@ -29,37 +85,91 @@
 
         <ListBox x:Name="PatternListBox" Grid.Row="1" 
                  SelectionChanged="PatternListBox_SelectionChanged"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 Background="#1A202C"
+                 BorderThickness="0"
+                 ItemContainerStyle="{StaticResource AnimatedListBoxItem}">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Border BorderBrush="Gray" BorderThickness="1" Padding="10" Margin="5">
+                    <Border BorderBrush="#4A5568" BorderThickness="1" Padding="10" Margin="0"
+                            CornerRadius="8" Background="#2D3748">
+                        <Border.Effect>
+                            <DropShadowEffect Color="Black" Opacity="0.3" ShadowDepth="2" BlurRadius="6"/>
+                        </Border.Effect>
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Trigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)"
+                                                                  To="#4299E1" Duration="0:0:0.2"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </Trigger.EnterActions>
+                                        <Trigger.ExitActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)"
+                                                                  To="#4A5568" Duration="0:0:0.2"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </Trigger.ExitActions>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
                         <StackPanel>
-                            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14"/>
-                            <TextBlock Text="{Binding Category}" Foreground="Gray" FontSize="11" Margin="0,2,0,5"/>
+                            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14" Foreground="White"/>
+                            <TextBlock Text="{Binding Category}" Foreground="#A0AEC0" FontSize="11" Margin="0,2,0,5"/>
                             <Canvas x:Name="PreviewCanvas" Width="200" Height="100" Background="Black" 
-                                    HorizontalAlignment="Left"/>
+                                    HorizontalAlignment="Left">
+                                <Canvas.Effect>
+                                    <DropShadowEffect Color="Black" Opacity="0.5" ShadowDepth="1" BlurRadius="3"/>
+                                </Canvas.Effect>
+                            </Canvas>
                         </StackPanel>
                     </Border>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
 
-        <Grid Grid.Row="2" Margin="10">
+        <Grid Grid.Row="2" Margin="10" Background="#2D3748">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0" Orientation="Horizontal">
-                <TextBlock VerticalAlignment="Center" Foreground="Gray">
-                    <Run Text="Select a pattern, then click "/><Run Text="'Place at Center'" FontWeight="Bold"/><Run Text=" or "/><Run Text="'Click to Place'" FontWeight="Bold"/>
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="10,10,0,10">
+                <TextBlock VerticalAlignment="Center" Foreground="#A0AEC0">
+                    <Run Text="Select a pattern, then click "/>
+                    <Run Text="'Place at Center'" FontWeight="Bold" Foreground="#4299E1"/>
+                    <Run Text=" or "/>
+                    <Run Text="'Click to Place'" FontWeight="Bold" Foreground="#48BB78"/>
                 </TextBlock>
             </StackPanel>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Place at Center" Width="120" Margin="5" Click="PlaceAtCenter_Click" ToolTip="Place the selected pattern at the center of the board"/>
-                <Button Content="Click to Place" Width="120" Margin="5" Click="Close_Click" ToolTip="Close this window and click on the board to place the pattern"/>
-                <Button Content="Cancel" Width="80" Margin="5" Click="Cancel_Click" ToolTip="Close without placing a pattern"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,5">
+                <Button Content="Place at Center" Width="120" Margin="5" Click="PlaceAtCenter_Click" 
+                       ToolTip="Place the selected pattern at the center of the board"
+                       Style="{StaticResource ModernButton}"/>
+                <Button Content="Click to Place" Width="120" Margin="5" Click="Close_Click" 
+                       ToolTip="Close this window and click on the board to place the pattern">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
+                            <Setter Property="Background" Value="{StaticResource SuccessGradient}"/>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Content="Cancel" Width="80" Margin="5" Click="Cancel_Click" 
+                       ToolTip="Close without placing a pattern">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
+                            <Setter Property="Background" Value="#4A5568"/>
+                        </Style>
+                    </Button.Style>
+                </Button>
             </StackPanel>
         </Grid>
     </Grid>

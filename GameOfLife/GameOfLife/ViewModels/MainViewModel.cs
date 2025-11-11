@@ -47,7 +47,6 @@ public class MainViewModel : INotifyPropertyChanged
                 _rows = value; 
                 OnPropertyChanged(); 
                 OnPropertyChanged(nameof(CanvasHeight));
-                // Automatically rebuild the grid when rows change
                 BuildCells();
             } 
         }
@@ -63,7 +62,6 @@ public class MainViewModel : INotifyPropertyChanged
                 _columns = value; 
                 OnPropertyChanged(); 
                 OnPropertyChanged(nameof(CanvasWidth));
-                // Automatically rebuild the grid when columns change
                 BuildCells();
             } 
         }
@@ -136,7 +134,7 @@ public class MainViewModel : INotifyPropertyChanged
             { 
                 _aliveColor = value;
                 var brush = (SolidColorBrush)(new BrushConverter().ConvertFromString(_aliveColor) ?? Brushes.LimeGreen);
-                brush.Freeze(); // Freeze for better performance
+                brush.Freeze();
                 _aliveBrush = brush;
                 OnPropertyChanged(); 
                 OnPropertyChanged(nameof(AliveBrush));
@@ -153,7 +151,7 @@ public class MainViewModel : INotifyPropertyChanged
             { 
                 _deadColor = value;
                 var brush = (SolidColorBrush)(new BrushConverter().ConvertFromString(_deadColor) ?? Brushes.DarkSlateGray);
-                brush.Freeze(); // Freeze for better performance
+                brush.Freeze();
                 _deadBrush = brush;
                 OnPropertyChanged(); 
                 OnPropertyChanged(nameof(DeadBrush));
@@ -164,7 +162,6 @@ public class MainViewModel : INotifyPropertyChanged
     public Brush AliveBrush => _aliveBrush;
     public Brush DeadBrush => _deadBrush;
 
-    // This property is incremented to trigger canvas rebuild in the View
     public int CanvasRebuildTrigger 
     { 
         get => _canvasRebuildTrigger; 
@@ -190,7 +187,6 @@ public class MainViewModel : INotifyPropertyChanged
 
     public MainViewModel()
     {
-        // Initialize brushes and freeze them for better performance
         var aliveBrush = (SolidColorBrush)(new BrushConverter().ConvertFromString(_aliveColor) ?? Brushes.LimeGreen);
         aliveBrush.Freeze();
         _aliveBrush = aliveBrush;
@@ -227,13 +223,12 @@ public class MainViewModel : INotifyPropertyChanged
                 Cells.Add(new CellViewModel(r, c, this));
         Generation = 0; BornCount = 0; DiedCount = 0;
         
-        // Trigger canvas rebuild in the View
         CanvasRebuildTrigger++;
     }
 
     public void ToggleCell(CellViewModel cell)
     {
-        if (IsRunning) return; // edit only when paused
+        if (IsRunning) return;
         bool newVal = !cell.IsAlive;
         cell.IsAlive = newVal;
         _grid[cell.Row, cell.Col] = newVal;
@@ -246,7 +241,6 @@ public class MainViewModel : INotifyPropertyChanged
 
     private void Clear()
     {
-        // Optimized: Directly set values without triggering individual property changes
         Array.Clear(_grid, 0, _grid.Length);
         for (int i = 0; i < Cells.Count; i++)
         {
@@ -262,12 +256,11 @@ public class MainViewModel : INotifyPropertyChanged
         var rnd = new Random();
         long born = 0, died = 0;
         
-        // Optimized: Batch updates to reduce UI overhead
         for (int r = 0; r < Rows; r++)
         {
             for (int c = 0; c < Columns; c++)
             {
-                bool val = rnd.NextDouble() < 0.3; // 30% alive
+                bool val = rnd.NextDouble() < 0.3;
                 int idx = r * Columns + c;
                 var cell = Cells[idx];
                 bool wasAlive = cell.IsAlive;
@@ -316,7 +309,6 @@ public class MainViewModel : INotifyPropertyChanged
             }
         }
 
-        // Apply to grid and view models - optimized to only update changed cells
         for (int r = 0; r < Rows; r++)
         {
             for (int c = 0; c < Columns; c++)
@@ -327,7 +319,7 @@ public class MainViewModel : INotifyPropertyChanged
                 var cell = Cells[idx];
                 if (cell.IsAlive != v) 
                 {
-                    cell.IsAlive = v; // This will trigger PropertyChanged only if value changed
+                    cell.IsAlive = v;
                 }
             }
         }
@@ -394,7 +386,6 @@ public class MainViewModel : INotifyPropertyChanged
             }
         }
 
-        // Parse grid
         for (int r = 0; r < Rows && (r + 2) < lines.Length; r++)
         {
             var line = lines[r + 2];
@@ -410,14 +401,12 @@ public class MainViewModel : INotifyPropertyChanged
 
     private void ZoomIn()
     {
-        // Increase zoom by 25% or by a fixed step
         double step = ZoomLevel < 1.0 ? 0.25 : 0.5;
         ZoomLevel = Math.Min(ZoomLevel + step, 10.0);
     }
 
     private void ZoomOut()
     {
-        // Decrease zoom by 25% or by a fixed step
         double step = ZoomLevel <= 1.0 ? 0.25 : 0.5;
         ZoomLevel = Math.Max(ZoomLevel - step, 0.1);
     }

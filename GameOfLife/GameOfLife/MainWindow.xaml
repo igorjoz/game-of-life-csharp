@@ -5,20 +5,103 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:GameOfLife"
         mc:Ignorable="d"
-        Title="Game of Life" Height="900" Width="1600">
+        Title="Game of Life" Height="900" Width="1600"
+        Background="#1A202C">
     <Window.Resources>
-        <!-- Cell template with direct Fill binding -->
+        <!-- CELL TEMPLATE with animations -->
         <DataTemplate x:Key="CellTemplate">
             <Grid SnapsToDevicePixels="True">
                 <Rectangle x:Name="Rect" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                          Fill="{Binding Fill}"/>
+                          Fill="{Binding Fill}"
+                          RenderTransformOrigin="0.5,0.5">
+                    <Rectangle.RenderTransform>
+                        <ScaleTransform ScaleX="1" ScaleY="1"/>
+                    </Rectangle.RenderTransform>
+                </Rectangle>
                 <Ellipse x:Name="Ellipse" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                        Fill="{Binding Fill}"/>
+                        Fill="{Binding Fill}"
+                        RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform>
+                        <ScaleTransform ScaleX="1" ScaleY="1"/>
+                    </Ellipse.RenderTransform>
+                </Ellipse>
             </Grid>
             <DataTemplate.Triggers>
+                <!-- Shape Selection Trigger -->
                 <DataTrigger Binding="{Binding DataContext.CellShape, RelativeSource={RelativeSource AncestorType=Window}}" Value="Ellipse">
                     <Setter TargetName="Rect" Property="Visibility" Value="Collapsed"/>
                     <Setter TargetName="Ellipse" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                
+                <!-- Cell Birth Animation -->
+                <DataTrigger Binding="{Binding IsAlive}" Value="True">
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Rect"
+                                               Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                               From="0.3" To="1.0" Duration="0:0:0.2">
+                                    <DoubleAnimation.EasingFunction>
+                                        <BackEase EasingMode="EaseOut" Amplitude="0.3"/>
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetName="Rect"
+                                               Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                               From="0.3" To="1.0" Duration="0:0:0.2">
+                                    <DoubleAnimation.EasingFunction>
+                                        <BackEase EasingMode="EaseOut" Amplitude="0.3"/>
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetName="Rect"
+                                               Storyboard.TargetProperty="Opacity"
+                                               From="0" To="1" Duration="0:0:0.2"/>
+                                               
+                                <DoubleAnimation Storyboard.TargetName="Ellipse"
+                                               Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                               From="0.3" To="1.0" Duration="0:0:0.2">
+                                    <DoubleAnimation.EasingFunction>
+                                        <BackEase EasingMode="EaseOut" Amplitude="0.3"/>
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetName="Ellipse"
+                                               Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                               From="0.3" To="1.0" Duration="0:0:0.2">
+                                    <DoubleAnimation.EasingFunction>
+                                        <BackEase EasingMode="EaseOut" Amplitude="0.3"/>
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetName="Ellipse"
+                                               Storyboard.TargetProperty="Opacity"
+                                               From="0" To="1" Duration="0:0:0.2"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <!-- Cell Death Animation -->
+                    <DataTrigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Rect"
+                                               Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                               To="0.3" Duration="0:0:0.15"/>
+                                <DoubleAnimation Storyboard.TargetName="Rect"
+                                               Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                               To="0.3" Duration="0:0:0.15"/>
+                                <DoubleAnimation Storyboard.TargetName="Rect"
+                                               Storyboard.TargetProperty="Opacity"
+                                               To="0" Duration="0:0:0.15"/>
+                                               
+                                <DoubleAnimation Storyboard.TargetName="Ellipse"
+                                               Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                               To="0.3" Duration="0:0:0.15"/>
+                                <DoubleAnimation Storyboard.TargetName="Ellipse"
+                                               Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                               To="0.3" Duration="0:0:0.15"/>
+                                <DoubleAnimation Storyboard.TargetName="Ellipse"
+                                               Storyboard.TargetProperty="Opacity"
+                                               To="0" Duration="0:0:0.15"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.ExitActions>
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -30,56 +113,83 @@
         </Style>
     </Window.Resources>
     <DockPanel>
-        <!-- Top toolbar -->
-        <ToolBarTray DockPanel.Dock="Top">
-            <ToolBar>
-                <TextBlock Text="Size:" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                <TextBox Width="50" Text="{Binding Columns, UpdateSourceTrigger=PropertyChanged}"/>
-                <TextBlock Text="x" Margin="4,0" VerticalAlignment="Center"/>
-                <TextBox Width="50" Text="{Binding Rows, UpdateSourceTrigger=PropertyChanged}"/>
+        <ToolBarTray DockPanel.Dock="Top" Background="{StaticResource PrimaryGradient}">
+            <ToolBar Style="{StaticResource ModernToolBar}">
+                <TextBlock Text="Size:" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="White"/>
+                <TextBox Width="70" Text="{Binding Columns, UpdateSourceTrigger=PropertyChanged}" 
+                        Style="{StaticResource ModernTextBox}"/>
+                <TextBlock Text="x" Margin="4,0" VerticalAlignment="Center" Foreground="White"/>
+                <TextBox Width="70" Text="{Binding Rows, UpdateSourceTrigger=PropertyChanged}"
+                        Style="{StaticResource ModernTextBox}"/>
                 <Separator/>
-                <Button Content="Clear" Command="{Binding ClearCommand}"/>
-                <Button Content="Random" Command="{Binding RandomizeCommand}"/>
-                <Button Content="Step" Command="{Binding StepCommand}"/>
-                <ToggleButton Content="Run" IsChecked="{Binding IsRunning, Mode=TwoWay}"/>
-                <TextBlock Text="Speed:" Margin="10,0,6,0" VerticalAlignment="Center"/>
+                <Button Content="Clear" Command="{Binding ClearCommand}" 
+                       Style="{StaticResource ModernButton}"/>
+                <Button Content="Random" Command="{Binding RandomizeCommand}"
+                       Style="{StaticResource ModernButton}"/>
+                <Button Content="Step" Command="{Binding StepCommand}"
+                       Style="{StaticResource ModernButton}"/>
+                <ToggleButton Content="Run" IsChecked="{Binding IsRunning, Mode=TwoWay}"
+                             Style="{StaticResource ModernToggleButton}">
+                    <ToggleButton.RenderTransform>
+                        <ScaleTransform ScaleX="1" ScaleY="1"/>
+                    </ToggleButton.RenderTransform>
+                </ToggleButton>
+                <TextBlock Text="Speed:" Margin="10,0,6,0" VerticalAlignment="Center" Foreground="White"/>
                 <Slider Width="120" Minimum="10" Maximum="1000" Value="{Binding StepIntervalMs, Mode=TwoWay}" 
-                        TickFrequency="50" IsSnapToTickEnabled="False"/>
-                <TextBlock Text="{Binding StepIntervalMs, StringFormat={}{0}ms}" Margin="4,0,0,0" VerticalAlignment="Center" Width="40"/>
+                        TickFrequency="50" IsSnapToTickEnabled="False"
+                        Style="{StaticResource ModernSlider}"/>
+                <TextBlock Text="{Binding StepIntervalMs, StringFormat={}{0}ms}" Margin="4,0,0,0" 
+                          VerticalAlignment="Center" Width="40" Foreground="White"/>
                 <Separator/>
-                <TextBlock Text="Rules:" Margin="10,0,6,0" VerticalAlignment="Center"/>
-                <TextBox Width="90" Text="{Binding RulesText, UpdateSourceTrigger=PropertyChanged}"/>
-                <Button Content="Set" Command="{Binding ApplyRulesCommand}"/>
+                <TextBlock Text="Rules:" Margin="10,0,6,0" VerticalAlignment="Center" Foreground="White"/>
+                <TextBox Width="90" Text="{Binding RulesText, UpdateSourceTrigger=PropertyChanged}"
+                        Style="{StaticResource ModernTextBox}"/>
+                <Button Content="Set" Command="{Binding ApplyRulesCommand}"
+                       Style="{StaticResource ModernButton}"/>
                 <Separator/>
-                <Button Content="Patterns" Command="{Binding PlacePatternCommand}"/>
+                <Button Content="Patterns" Command="{Binding PlacePatternCommand}"
+                       Style="{StaticResource ModernButton}"/>
                 <Separator/>
-                <Button Content="Save" Command="{Binding SaveCommand}"/>
-                <Button Content="Load" Command="{Binding LoadCommand}"/>
-                <Button Content="Screenshot" Command="{Binding ScreenshotCommand}"/>
+                <Button Content="Save" Command="{Binding SaveCommand}"
+                       Style="{StaticResource ModernButton}"/>
+                <Button Content="Load" Command="{Binding LoadCommand}"
+                       Style="{StaticResource ModernButton}"/>
+                <Button Content="Screenshot" Command="{Binding ScreenshotCommand}"
+                       Style="{StaticResource ModernButton}"/>
                 <Separator/>
-                <Button Content="-" Command="{Binding ZoomOutCommand}" ToolTip="Zoom Out"/>
+                <Button Content="-" Command="{Binding ZoomOutCommand}" ToolTip="Zoom Out"
+                       Style="{StaticResource ModernButton}"/>
                 <Slider Width="100" Minimum="0.1" Maximum="4.0" Value="{Binding ZoomLevel, Mode=TwoWay}" 
-                        TickFrequency="0.1" IsSnapToTickEnabled="False" ToolTip="Zoom Level"/>
-                <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip="Zoom In"/>
-                <Button Content="1:1" Command="{Binding ZoomResetCommand}" ToolTip="Reset Zoom"/>
-                <TextBlock Text="{Binding ZoomPercentage, StringFormat={}{0}%}" Margin="4,0,0,0" VerticalAlignment="Center" Width="40"/>
+                        TickFrequency="0.1" IsSnapToTickEnabled="False" ToolTip="Zoom Level"
+                        Style="{StaticResource ModernSlider}"/>
+                <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip="Zoom In"
+                       Style="{StaticResource ModernButton}"/>
+                <Button Content="1:1" Command="{Binding ZoomResetCommand}" ToolTip="Reset Zoom"
+                       Style="{StaticResource ModernButton}"/>
+                <TextBlock Text="{Binding ZoomPercentage, StringFormat={}{0}%}" Margin="4,0,0,0" 
+                          VerticalAlignment="Center" Width="40" Foreground="White"/>
                 <Separator/>
-                <TextBlock Text="Shape:" Margin="6,0"/>
-                <ComboBox Width="90" SelectedValuePath="Content" SelectedValue="{Binding CellShape, Mode=TwoWay}">
+                <TextBlock Text="Shape:" Margin="6,0" Foreground="White"/>
+                <ComboBox Width="90" SelectedValuePath="Content" SelectedValue="{Binding CellShape, Mode=TwoWay}"
+                         Style="{StaticResource ModernComboBox}">
                     <ComboBoxItem Content="Rectangle"/>
                     <ComboBoxItem Content="Ellipse"/>
                     <ComboBoxItem Content="Triangle"/>
                 </ComboBox>
-                <TextBlock Text="Alive:" Margin="6,0"/>
-                <ComboBox Width="80" SelectedValuePath="Content" SelectedValue="{Binding AliveColor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                <TextBlock Text="Alive:" Margin="6,0" Foreground="White"/>
+                <ComboBox Width="80" SelectedValuePath="Content" 
+                         SelectedValue="{Binding AliveColor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource ModernComboBox}">
                     <ComboBoxItem Content="LimeGreen"/>
                     <ComboBoxItem Content="OrangeRed"/>
                     <ComboBoxItem Content="DodgerBlue"/>
                     <ComboBoxItem Content="Gold"/>
                     <ComboBoxItem Content="Magenta"/>
                 </ComboBox>
-                <TextBlock Text="Dead:" Margin="6,0"/>
-                <ComboBox Width="80" SelectedValuePath="Content" SelectedValue="{Binding DeadColor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                <TextBlock Text="Dead:" Margin="6,0" Foreground="White"/>
+                <ComboBox Width="80" SelectedValuePath="Content" 
+                         SelectedValue="{Binding DeadColor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource ModernComboBox}">
                     <ComboBoxItem Content="#222"/>
                     <ComboBoxItem Content="#333"/>
                     <ComboBoxItem Content="#444"/>
@@ -88,19 +198,36 @@
             </ToolBar>
         </ToolBarTray>
 
-        <!-- Bottom status bar -->
-        <StatusBar DockPanel.Dock="Bottom">
-            <TextBlock Text="Gen:"/>
-            <TextBlock Text="{Binding Generation}" Margin="4,0"/>
-            <TextBlock Text="Born:" Margin="12,0,0,0"/>
-            <TextBlock Text="{Binding BornCount}" Margin="4,0"/>
-            <TextBlock Text="Died:" Margin="12,0,0,0"/>
-            <TextBlock Text="{Binding DiedCount}" Margin="4,0"/>
-            <TextBlock Text="Mode:" Margin="12,0,0,0"/>
-            <TextBlock Text="{Binding ModeText}" Margin="4,0"/>
+        <StatusBar DockPanel.Dock="Bottom" Style="{StaticResource AnimatedStatusBar}">
+            <StatusBarItem>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Gen:" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Generation}" Margin="4,0" FontWeight="Bold" Foreground="#4299E1"/>
+                </StackPanel>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Born:" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding BornCount}" Margin="4,0" FontWeight="Bold" Foreground="#48BB78"/>
+                </StackPanel>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Died:" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding DiedCount}" Margin="4,0" FontWeight="Bold" Foreground="#F56565"/>
+                </StackPanel>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Mode:" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding ModeText}" Margin="4,0" FontWeight="Bold" Foreground="#ED8936"/>
+                </StackPanel>
+            </StatusBarItem>
         </StatusBar>
 
-        <!-- Main content: scrollable + zoomable grid -->
         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="Black">
             <Canvas x:Name="GameCanvas" UseLayoutRounding="True" SnapsToDevicePixels="True"
                     Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}"
