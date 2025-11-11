@@ -1,0 +1,19 @@
+Wymagania:
+
+Aplikacja powinna zostać zrealizowana w WPF
+Aplikacja powinna umożliwiać zadanie rozmiaru planszy (100x100 lub więcej), edycję stanu,  czyszczenie i losowanie nowego stanu, wykonywanie pojedynczego kroku i ciągłą animację stanu automatu (z regulacją prędkości) i po przerwaniu powrót do stanu edycji.
+Zapis/odczyt stanu (plansza + reguły) do pliku tekstowego.
+Wyświetlanie statystyki: liczba pokoleń/ile komórek umarło/ile się urodziło)
+Konfiguracje reguł automatu w nast. postaci po literze B liczb sąsiadów dającej narodziny, a następnie po ukośniku i literze S liczb sąsiadów dającej przeżycie. Reguły Conwaya zapisuje się wtedy jako: B3/S23,
+Dwupoziomowy zoom (przy powiększeniu widać fragment planszy, ale cała plansza „żyje”)
+Prosta zmiana prezentacji komórek: kolor+kształt
+W aplikacji należy pokazać typowe koncepcje WPF: style, szablony, triggery, animacje itd
+Jako opcje można zrealizować
+
+wielkie automaty (>=1000),
+wielopoziomowy lub płynny zoom
+zapis do pliku  obrazu lub sekwencji obrazów lub filmu
+umieszczanie ciekwych konfiguracji na aktualnej planszy np. na podstawie - https://pl.wikipedia.org/wiki/Gra_w_%C5%BCycie
+zaimplementowanie wybranych modeli kolorowania np. https://pl.wikipedia.org/wiki/Gra_w_%C5%BCycie#Immigration lub https://pl.wikipedia.org/wiki/Gra_w_%C5%BCycie#QuadLife
+automat na innej siatce niż kwadratowa np: trójkatna/szesciokątna 
+automat wspierający więcej niż 2 stany np. Brian's Brain lub Wire World por. https://robert.nowotniak.com/artificial-intelligence/GameOfLife/
