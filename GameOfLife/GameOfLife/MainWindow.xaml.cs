@@ -24,6 +24,12 @@ namespace GameOfLife
         private const int CellSize = 10;
         private Shape[,]? _shapes;
         
+        // Panning support
+        private bool _isPanning = false;
+        private Point _panStartPoint;
+        private double _panStartHorizontalOffset;
+        private double _panStartVerticalOffset;
+        
         public MainWindow()
         {
             InitializeComponent();
@@ -35,6 +41,12 @@ namespace GameOfLife
             
             // Add mouse wheel zoom support - attach after InitializeComponent
             this.PreviewMouseWheel += Window_PreviewMouseWheel;
+            
+            // Add panning support with middle mouse button (scroll button)
+            GameCanvas.MouseDown += Canvas_MouseDown;
+            GameCanvas.MouseMove += Canvas_MouseMove;
+            GameCanvas.MouseUp += Canvas_MouseUp;
+            GameCanvas.MouseLeave += Canvas_MouseLeave;
         }
 
         private void Window_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
@@ -153,6 +165,85 @@ namespace GameOfLife
         private void VM_ScreenshotRequested(object? sender, EventArgs e)
         {
             TakeScreenshot();
+        }
+
+        private void Canvas_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            // Start panning when middle mouse button (scroll button) is pressed
+            if (e.MiddleButton == MouseButtonState.Pressed)
+            {
+                var scrollViewer = FindScrollViewer(GameCanvas);
+                if (scrollViewer != null)
+                {
+                    _isPanning = true;
+                    _panStartPoint = e.GetPosition(this);
+                    _panStartHorizontalOffset = scrollViewer.HorizontalOffset;
+                    _panStartVerticalOffset = scrollViewer.VerticalOffset;
+                    GameCanvas.Cursor = Cursors.SizeAll;
+                    GameCanvas.CaptureMouse();
+                    e.Handled = true;
+                }
+            }
+        }
+
+        private void Canvas_MouseMove(object sender, MouseEventArgs e)
+        {
+            // Continue panning when middle mouse button is held down
+            if (_isPanning && e.MiddleButton == MouseButtonState.Pressed)
+            {
+                var scrollViewer = FindScrollViewer(GameCanvas);
+                if (scrollViewer != null)
+                {
+                    Point currentPoint = e.GetPosition(this);
+                    double deltaX = _panStartPoint.X - currentPoint.X;
+                    double deltaY = _panStartPoint.Y - currentPoint.Y;
+                    
+                    scrollViewer.ScrollToHorizontalOffset(_panStartHorizontalOffset + deltaX);
+                    scrollViewer.ScrollToVerticalOffset(_panStartVerticalOffset + deltaY);
+                    e.Handled = true;
+                }
+            }
+        }
+
+        private void Canvas_MouseUp(object sender, MouseButtonEventArgs e)
+        {
+            // End panning when middle mouse button is released
+            if (e.MiddleButton == MouseButtonState.Released && _isPanning)
+            {
+                EndPanning();
+                e.Handled = true;
+            }
+        }
+
+        private void Canvas_MouseLeave(object sender, MouseEventArgs e)
+        {
+            // End panning if mouse leaves the canvas
+            if (_isPanning)
+            {
+                EndPanning();
+            }
+        }
+
+        private void EndPanning()
+        {
+            _isPanning = false;
+            GameCanvas.Cursor = Cursors.Arrow;
+            GameCanvas.ReleaseMouseCapture();
+        }
+
+        private ScrollViewer? FindScrollViewer(DependencyObject child)
+        {
+            // Find the parent ScrollViewer
+            DependencyObject parent = VisualTreeHelper.GetParent(child);
+            while (parent != null)
+            {
+                if (parent is ScrollViewer scrollViewer)
+                {
+                    return scrollViewer;
+                }
+                parent = VisualTreeHelper.GetParent(parent);
+            }
+            return null;
         }
 
         private void TakeScreenshot()
