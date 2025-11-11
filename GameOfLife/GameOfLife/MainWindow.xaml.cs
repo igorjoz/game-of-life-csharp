@@ -20,7 +20,7 @@ namespace GameOfLife
     {
         public MainViewModel VM { get; }
         private const int CellSize = 10;
-        private Rectangle[,]? _rectangles;
+        private Shape[,]? _shapes;
         
         public MainWindow()
         {
@@ -39,48 +39,67 @@ namespace GameOfLife
             }
             else if (e.PropertyName == nameof(VM.CellShape))
             {
-                UpdateAllCellShapes();
+                BuildCanvas();
             }
         }
 
         private void BuildCanvas()
         {
             GameCanvas.Children.Clear();
-            _rectangles = new Rectangle[VM.Rows, VM.Columns];
+            _shapes = new Shape[VM.Rows, VM.Columns];
 
             for (int r = 0; r < VM.Rows; r++)
             {
                 for (int c = 0; c < VM.Columns; c++)
                 {
                     var cell = VM.Cells[r * VM.Columns + c];
-                    var rect = CreateCellShape(cell);
+                    var shape = CreateCell(cell);
                     
-                    Canvas.SetLeft(rect, c * CellSize);
-                    Canvas.SetTop(rect, r * CellSize);
+                    Canvas.SetLeft(shape, c * CellSize);
+                    Canvas.SetTop(shape, r * CellSize);
                     
-                    rect.MouseLeftButtonDown += (s, e) => VM.ToggleCell(cell);
+                    shape.MouseLeftButtonDown += (s, e) => VM.ToggleCell(cell);
                     
-                    GameCanvas.Children.Add(rect);
-                    _rectangles[r, c] = rect;
+                    GameCanvas.Children.Add(shape);
+                    _shapes[r, c] = shape;
                 }
             }
         }
 
-        private Rectangle CreateCellShape(CellViewModel cell)
+        private Shape CreateCell(CellViewModel cell)
         {
-            var rect = new Rectangle
+            Shape shape;
+            switch (VM.CellShape)
             {
-                Width = CellSize,
-                Height = CellSize,
-                Fill = cell.Fill,
-                Stroke = Brushes.Gray,
-                StrokeThickness = 0.5,
-                SnapsToDevicePixels = true,
-                UseLayoutRounding = true
-            };
+                case "Ellipse":
+                    shape = new Ellipse();
+                    break;
+                case "Triangle":
+                    shape = new Polygon
+                    {
+                        Points = new PointCollection
+                        {
+                            new Point(CellSize / 2.0, 0),
+                            new Point(0, CellSize),
+                            new Point(CellSize, CellSize)
+                        }
+                    };
+                    break;
+                default: // "Rectangle"
+                    shape = new Rectangle();
+                    break;
+            }
+
+            shape.Width = CellSize;
+            shape.Height = CellSize;
+            shape.Fill = cell.Fill;
+            shape.Stroke = Brushes.Gray;
+            shape.StrokeThickness = 0.5;
+            shape.SnapsToDevicePixels = true;
+            shape.UseLayoutRounding = true;
 
             // Disable anti-aliasing for crisp edges
-            RenderOptions.SetEdgeMode(rect, EdgeMode.Aliased);
+            RenderOptions.SetEdgeMode(shape, EdgeMode.Aliased);
 
             // Bind to cell's Fill property
             var binding = new Binding("Fill")
@@ -88,9 +107,9 @@ namespace GameOfLife
                 Source = cell,
                 Mode = BindingMode.OneWay
             };
-            rect.SetBinding(Rectangle.FillProperty, binding);
+            shape.SetBinding(Shape.FillProperty, binding);
 
-            return rect;
+            return shape;
         }
 
         private void UpdateAllCellShapes()

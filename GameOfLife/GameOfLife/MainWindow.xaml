@@ -61,6 +61,7 @@
                 <ComboBox Width="90" SelectedValuePath="Content" SelectedValue="{Binding CellShape, Mode=TwoWay}">
                     <ComboBoxItem Content="Rectangle"/>
                     <ComboBoxItem Content="Ellipse"/>
+                    <ComboBoxItem Content="Triangle"/>
                 </ComboBox>
                 <TextBlock Text="Alive:" Margin="6,0"/>
                 <ComboBox Width="80" SelectedValuePath="Content" SelectedValue="{Binding AliveColor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
