@@ -8,6 +8,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.IO;
+using Microsoft.Win32;
 
 using GameOfLife.ViewModels;
 
@@ -28,6 +30,7 @@ namespace GameOfLife
             VM = new MainViewModel();
             DataContext = VM;
             VM.PropertyChanged += VM_PropertyChanged;
+            VM.ScreenshotRequested += VM_ScreenshotRequested;
             BuildCanvas();
             
             // Add mouse wheel zoom support - attach after InitializeComponent
@@ -144,6 +147,90 @@ namespace GameOfLife
             if (sender is ContentPresenter cp && cp.DataContext is CellViewModel cell)
             {
                 VM.ToggleCell(cell);
+            }
+        }
+
+        private void VM_ScreenshotRequested(object? sender, EventArgs e)
+        {
+            TakeScreenshot();
+        }
+
+        private void TakeScreenshot()
+        {
+            try
+            {
+                // Ask the user where to save the screenshot
+                var dlg = new SaveFileDialog
+                {
+                    Filter = "PNG Image (*.png)|*.png|JPEG Image (*.jpg)|*.jpg|BMP Image (*.bmp)|*.bmp",
+                    FileName = $"game_of_life_{DateTime.Now:yyyyMMdd_HHmmss}.png",
+                    DefaultExt = ".png"
+                };
+
+                if (dlg.ShowDialog() != true)
+                    return;
+
+                // Get the canvas dimensions (before zoom transform)
+                double baseWidth = GameCanvas.Width;
+                double baseHeight = GameCanvas.Height;
+
+                if (baseWidth == 0 || baseHeight == 0)
+                {
+                    MessageBox.Show("Cannot take screenshot: Canvas has no size.", "Screenshot", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                // Apply zoom level to get actual render size
+                double zoomLevel = VM.ZoomLevel;
+                double width = baseWidth * zoomLevel;
+                double height = baseHeight * zoomLevel;
+
+                // Make sure we have at least 1 pixel
+                int pixelWidth = Math.Max(1, (int)Math.Ceiling(width));
+                int pixelHeight = Math.Max(1, (int)Math.Ceiling(height));
+
+                // Create a render target bitmap with zoomed dimensions
+                RenderTargetBitmap renderBitmap = new RenderTargetBitmap(
+                    pixelWidth,
+                    pixelHeight,
+                    96d,
+                    96d,
+                    PixelFormats.Pbgra32);
+
+                // Create a visual brush to render the canvas with its transform
+                DrawingVisual drawingVisual = new DrawingVisual();
+                using (DrawingContext drawingContext = drawingVisual.RenderOpen())
+                {
+                    VisualBrush visualBrush = new VisualBrush(GameCanvas);
+                    drawingContext.DrawRectangle(visualBrush, null, new Rect(0, 0, pixelWidth, pixelHeight));
+                }
+
+                // Render the visual
+                renderBitmap.Render(drawingVisual);
+
+                // Determine the encoder based on file extension
+                BitmapEncoder encoder;
+                string ext = System.IO.Path.GetExtension(dlg.FileName).ToLowerInvariant();
+                encoder = ext switch
+                {
+                    ".jpg" or ".jpeg" => new JpegBitmapEncoder { QualityLevel = 95 },
+                    ".bmp" => new BmpBitmapEncoder(),
+                    _ => new PngBitmapEncoder()
+                };
+
+                encoder.Frames.Add(BitmapFrame.Create(renderBitmap));
+
+                // Save to file
+                using (var fileStream = new FileStream(dlg.FileName, FileMode.Create))
+                {
+                    encoder.Save(fileStream);
+                }
+
+                MessageBox.Show($"Screenshot saved to:\n{dlg.FileName}", "Screenshot", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to save screenshot: {ex.Message}", "Screenshot Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }

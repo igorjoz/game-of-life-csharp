@@ -185,6 +185,7 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand ZoomInCommand { get; }
     public ICommand ZoomOutCommand { get; }
     public ICommand ZoomResetCommand { get; }
+    public ICommand ScreenshotCommand { get; }
 
     public MainViewModel()
     {
@@ -210,6 +211,7 @@ public class MainViewModel : INotifyPropertyChanged
         ZoomInCommand = new DelegateCommand(ZoomIn);
         ZoomOutCommand = new DelegateCommand(ZoomOut);
         ZoomResetCommand = new DelegateCommand(ZoomReset);
+        ScreenshotCommand = new DelegateCommand(TakeScreenshot);
 
         BuildCells();
     }
@@ -422,6 +424,15 @@ public class MainViewModel : INotifyPropertyChanged
     {
         ZoomLevel = 1.0;
     }
+
+    private void TakeScreenshot()
+    {
+        OnScreenshotRequested();
+    }
+
+    public event EventHandler? ScreenshotRequested;
+    protected void OnScreenshotRequested()
+        => ScreenshotRequested?.Invoke(this, EventArgs.Empty);
 
     public event PropertyChangedEventHandler? PropertyChanged;
     protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)

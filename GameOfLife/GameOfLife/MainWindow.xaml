@@ -53,6 +53,7 @@
                 <Separator/>
                 <Button Content="Save" Command="{Binding SaveCommand}"/>
                 <Button Content="Load" Command="{Binding LoadCommand}"/>
+                <Button Content="Screenshot" Command="{Binding ScreenshotCommand}"/>
                 <Separator/>
                 <Button Content="-" Command="{Binding ZoomOutCommand}" ToolTip="Zoom Out"/>
                 <Slider Width="100" Minimum="0.1" Maximum="4.0" Value="{Binding ZoomLevel, Mode=TwoWay}" 
@@ -85,7 +86,7 @@
             </ToolBar>
         </ToolBarTray>
 
-        <!-- Bottom status bar (moved before scroll viewer so scroll area fills remaining space) -->
+        <!-- Bottom status bar -->
         <StatusBar DockPanel.Dock="Bottom">
             <TextBlock Text="Gen:"/>
             <TextBlock Text="{Binding Generation}" Margin="4,0"/>
