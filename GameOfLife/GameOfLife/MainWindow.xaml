@@ -37,7 +37,6 @@
                 <TextBox Width="50" Text="{Binding Columns, UpdateSourceTrigger=PropertyChanged}"/>
                 <TextBlock Text="x" Margin="4,0" VerticalAlignment="Center"/>
                 <TextBox Width="50" Text="{Binding Rows, UpdateSourceTrigger=PropertyChanged}"/>
-                <Button Content="Apply" Command="{Binding ResizeCommand}" Margin="6,0"/>
                 <Separator/>
                 <Button Content="Clear" Command="{Binding ClearCommand}"/>
                 <Button Content="Random" Command="{Binding RandomizeCommand}"/>

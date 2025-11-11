@@ -39,13 +39,13 @@ public class MainViewModel : INotifyPropertyChanged
     public int Rows
     {
         get => _rows;
-        set { if (_rows != value && value > 0) { _rows = value; OnPropertyChanged(); OnPropertyChanged(nameof(CanvasHeight)); } }
+        set { if (_rows != value && value > 0) { _rows = value; OnPropertyChanged(); OnPropertyChanged(nameof(CanvasHeight)); Resize(); } }
     }
 
     public int Columns
     {
         get => _columns;
-        set { if (_columns != value && value > 0) { _columns = value; OnPropertyChanged(); OnPropertyChanged(nameof(CanvasWidth)); } }
+        set { if (_columns != value && value > 0) { _columns = value; OnPropertyChanged(); OnPropertyChanged(nameof(CanvasWidth)); Resize(); } }
     }
 
     public double CanvasWidth => Columns * 10;
