@@ -7,6 +7,29 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/main/Dotnet.gitignore
 
+.vs/CopilotIndices/
+.vs/ProjectEvaluation/
+.vs/GameOfLife.slnx/v*/CopilotIndices/
+.vs/GameOfLife.slnx/v*/ProjectEvaluation/
+.vs/GameOfLife.slnx/v*/DesignTimeBuild/
+
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+**/*.dtbcache.v2
+**/*.futdcache.v2
+**/*.vsidx
+**/DocumentLayout*.json
+**/CodeChunks.db
+**/SemanticSymbols.db
+
+*.csproj.user
+Thumbs.db
+.DS_Store
+
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/
