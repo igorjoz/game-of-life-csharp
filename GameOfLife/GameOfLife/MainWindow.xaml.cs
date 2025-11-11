@@ -19,6 +19,7 @@ namespace GameOfLife
     public partial class MainWindow : Window
     {
         public MainViewModel VM { get; }
+        
         public MainWindow()
         {
             InitializeComponent();

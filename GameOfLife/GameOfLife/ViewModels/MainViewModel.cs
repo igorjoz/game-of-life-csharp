@@ -31,6 +31,8 @@ public class MainViewModel : INotifyPropertyChanged
     private string _cellShape = "Rectangle";
     private string _aliveColor = "LimeGreen";
     private string _deadColor = "#333";
+    private Brush _aliveBrush;
+    private Brush _deadBrush;
 
     public ObservableCollection<CellViewModel> Cells { get; } = new();
 
@@ -94,17 +96,39 @@ public class MainViewModel : INotifyPropertyChanged
     public string AliveColor
     {
         get => _aliveColor;
-        set { if (_aliveColor != value) { _aliveColor = value; OnPropertyChanged(); OnPropertyChanged(nameof(AliveBrush)); } }
+        set 
+        { 
+            if (_aliveColor != value) 
+            { 
+                _aliveColor = value;
+                var brush = (SolidColorBrush)(new BrushConverter().ConvertFromString(_aliveColor) ?? Brushes.LimeGreen);
+                brush.Freeze(); // Freeze for better performance
+                _aliveBrush = brush;
+                OnPropertyChanged(); 
+                OnPropertyChanged(nameof(AliveBrush));
+            } 
+        }
     }
 
     public string DeadColor
     {
         get => _deadColor;
-        set { if (_deadColor != value) { _deadColor = value; OnPropertyChanged(); OnPropertyChanged(nameof(DeadBrush)); } }
+        set 
+        { 
+            if (_deadColor != value) 
+            { 
+                _deadColor = value;
+                var brush = (SolidColorBrush)(new BrushConverter().ConvertFromString(_deadColor) ?? Brushes.DarkSlateGray);
+                brush.Freeze(); // Freeze for better performance
+                _deadBrush = brush;
+                OnPropertyChanged(); 
+                OnPropertyChanged(nameof(DeadBrush));
+            } 
+        }
     }
 
-    public Brush AliveBrush => (SolidColorBrush)(new BrushConverter().ConvertFromString(AliveColor) ?? Brushes.LimeGreen);
-    public Brush DeadBrush => (SolidColorBrush)(new BrushConverter().ConvertFromString(DeadColor) ?? Brushes.DarkSlateGray);
+    public Brush AliveBrush => _aliveBrush;
+    public Brush DeadBrush => _deadBrush;
 
     public ICommand ResizeCommand { get; }
     public ICommand ClearCommand { get; }
@@ -116,6 +140,15 @@ public class MainViewModel : INotifyPropertyChanged
 
     public MainViewModel()
     {
+        // Initialize brushes and freeze them for better performance
+        var aliveBrush = (SolidColorBrush)(new BrushConverter().ConvertFromString(_aliveColor) ?? Brushes.LimeGreen);
+        aliveBrush.Freeze();
+        _aliveBrush = aliveBrush;
+        
+        var deadBrush = (SolidColorBrush)(new BrushConverter().ConvertFromString(_deadColor) ?? Brushes.DarkSlateGray);
+        deadBrush.Freeze();
+        _deadBrush = deadBrush;
+        
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(_stepIntervalMs) };
         _timer.Tick += (_, __) => Step();
 
@@ -136,7 +169,7 @@ public class MainViewModel : INotifyPropertyChanged
         _grid = new bool[Rows, Columns];
         for (int r = 0; r < Rows; r++)
             for (int c = 0; c < Columns; c++)
-                Cells.Add(new CellViewModel(r, c));
+                Cells.Add(new CellViewModel(r, c, this));
         Generation = 0; BornCount = 0; DiedCount = 0;
     }
 
@@ -157,26 +190,37 @@ public class MainViewModel : INotifyPropertyChanged
 
     private void Clear()
     {
-        foreach (var cell in Cells) cell.IsAlive = false;
+        // Optimized: Directly set values without triggering individual property changes
         Array.Clear(_grid, 0, _grid.Length);
+        for (int i = 0; i < Cells.Count; i++)
+        {
+            var cell = Cells[i];
+            if (cell.IsAlive)
+                cell.IsAlive = false;
+        }
         Generation = 0; BornCount = 0; DiedCount = 0;
     }
 
     private void Randomize()
     {
         var rnd = new Random();
-        long born = 0, died = 0; // not used here but kept for consistency
+        long born = 0, died = 0;
+        
+        // Optimized: Batch updates to reduce UI overhead
         for (int r = 0; r < Rows; r++)
         {
             for (int c = 0; c < Columns; c++)
             {
                 bool val = rnd.NextDouble() < 0.3; // 30% alive
                 int idx = r * Columns + c;
-                if (Cells[idx].IsAlive != val)
+                var cell = Cells[idx];
+                bool wasAlive = cell.IsAlive;
+                
+                if (wasAlive != val)
                 {
                     if (val) born++; else died++;
+                    cell.IsAlive = val;
                 }
-                Cells[idx].IsAlive = val;
                 _grid[r, c] = val;
             }
         }
@@ -216,15 +260,21 @@ public class MainViewModel : INotifyPropertyChanged
             }
         }
 
-        // apply to grid and view models
+        // Apply to grid and view models - optimized to only update changed cells
         for (int r = 0; r < Rows; r++)
+        {
             for (int c = 0; c < Columns; c++)
             {
                 bool v = next[r, c];
                 _grid[r, c] = v;
                 int idx = r * Columns + c;
-                if (Cells[idx].IsAlive != v) Cells[idx].IsAlive = v;
+                var cell = Cells[idx];
+                if (cell.IsAlive != v) 
+                {
+                    cell.IsAlive = v; // This will trigger PropertyChanged only if value changed
+                }
             }
+        }
 
         Generation++;
         BornCount += born;

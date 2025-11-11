@@ -5,59 +5,28 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:GameOfLife"
         mc:Ignorable="d"
-        Title="Game of Life" Height="700" Width="1000">
+        Title="Game of Life" Height="900" Width="1600">
     <Window.Resources>
-        <!-- Shape selector: Rectangle or Ellipse based on VM CellShape -->
+        <!-- Cell template with direct Fill binding -->
         <DataTemplate x:Key="CellTemplate">
             <Grid SnapsToDevicePixels="True">
-                <Rectangle x:Name="Rect" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-                <Ellipse x:Name="Ellipse" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                <Rectangle x:Name="Rect" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          Fill="{Binding Fill}"/>
+                <Ellipse x:Name="Ellipse" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        Fill="{Binding Fill}"/>
             </Grid>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding DataContext.CellShape, RelativeSource={RelativeSource AncestorType=Window}}" Value="Ellipse">
                     <Setter TargetName="Rect" Property="Visibility" Value="Collapsed"/>
                     <Setter TargetName="Ellipse" Property="Visibility" Value="Visible"/>
                 </DataTrigger>
-                <!-- Alive/dead styling with animation -->
-                <DataTrigger Binding="{Binding IsAlive}" Value="True">
-                    <Setter TargetName="Rect" Property="Fill" Value="{Binding DataContext.AliveBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                    <Setter TargetName="Ellipse" Property="Fill" Value="{Binding DataContext.AliveBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                </DataTrigger>
-                <DataTrigger Binding="{Binding IsAlive}" Value="False">
-                    <Setter TargetName="Rect" Property="Fill" Value="{Binding DataContext.DeadBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                    <Setter TargetName="Ellipse" Property="Fill" Value="{Binding DataContext.DeadBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
+        
         <Style x:Key="CellContainerStyle" TargetType="ContentPresenter">
             <Setter Property="Margin" Value="0"/>
             <Setter Property="MinWidth" Value="8"/>
             <Setter Property="MinHeight" Value="8"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsAlive}" Value="True">
-                    <DataTrigger.EnterActions>
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.4" To="1" Duration="0:0:0.12"/>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </DataTrigger.EnterActions>
-                    <Setter Property="Effect">
-                        <Setter.Value>
-                            <DropShadowEffect ShadowDepth="0" Color="Black" BlurRadius="6" Opacity="0.3"/>
-                        </Setter.Value>
-                    </Setter>
-                </DataTrigger>
-                <DataTrigger Binding="{Binding IsAlive}" Value="False">
-                    <DataTrigger.EnterActions>
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.7" Duration="0:0:0.12"/>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </DataTrigger.EnterActions>
-                </DataTrigger>
-            </Style.Triggers>
         </Style>
     </Window.Resources>
     <DockPanel>
@@ -127,7 +96,10 @@
                 <Grid.LayoutTransform>
                     <ScaleTransform ScaleX="{Binding ZoomFactor}" ScaleY="{Binding ZoomFactor}"/>
                 </Grid.LayoutTransform>
-                <ItemsControl ItemsSource="{Binding Cells}" ItemTemplate="{StaticResource CellTemplate}">
+                <ItemsControl x:Name="CellsItemsControl" ItemsSource="{Binding Cells}" 
+                              ItemTemplate="{StaticResource CellTemplate}"
+                              VirtualizingPanel.CacheLength="20,20"
+                              VirtualizingPanel.CacheLengthUnit="Item">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <UniformGrid Rows="{Binding Rows}" Columns="{Binding Columns}" Background="Black"/>
